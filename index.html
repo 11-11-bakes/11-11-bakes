@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>11:11 BAKE'S</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Moving animations to the head ensures they never break! -->
+    <style>
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-scroll {
+            display: flex;
+            width: max-content;
+            animation: scroll 20s linear infinite;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        .delay-400 { animation-delay: 400ms; }
+
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'https://esm.sh/react@18.2.0';
+        import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
+        import { ShoppingCart, X, Plus, Minus, Instagram, MessageCircle, Leaf, Star, Heart, Award, CheckCircle, Gift, MapPin, Clock, Phone, Cake, Mail, Menu } from 'https://esm.sh/lucide-react@0.292.0';
+
+        const menuItems = [
+          { id: 'b1', name: 'Classic Brownie', price: 50, category: 'Brownies', image: 'clasic Brownie.jpg' },
+          { id: 'b2', name: 'Fudge Brownie', price: 65, category: 'Brownies', image: 'Brownie2.jpg' },
+          { id: 'b3', name: 'Hazelnut Brownie', price: 65, category: 'Brownies', image: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=500&q=80' },
+          { id: 'b4', name: 'Nutella Brownie', price: 65, category: 'Brownies', image: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=500&q=80' },
+          { id: 'b5', name: 'Choco Chips Brownie', desc: 'White / Black / Mixed', price: 65, category: 'Brownies', image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500&q=80', options: ['White', 'Black', 'Mixed'] },
+          { id: 'b6', name: 'Almond Brownie', price: 65, category: 'Brownies', image: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=500&q=80' },
+          { id: 'b7', name: 'Assorted Nuts Brownie', price: 65, category: 'Brownies', image: 'Brownie2.jpg' },
+          { id: 'b8', name: 'Oreo Brownie', price: 70, category: 'Brownies', image: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=500&q=80' },
+          { id: 'b9', name: 'Biscoff Brownie', price: 70, category: 'Brownies', image: 'Brownie.jpg' },
+          { id: 'b10', name: 'Pistachio Brownie', price: 70, category: 'Brownies', image: 'Brownie Popsicles.jpg' },
+          { id: 'b11', name: 'KitKat Brownie', price: 70, category: 'Brownies', image: 'Brownie.jpg' },
+          { id: 'b12', name: 'Kinder Joy Brownie', price: 75, category: 'Brownies', image: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=500&q=80' },
+          { id: 'b13', name: 'Ferrero Rocher Brownie', price: 80, category: 'Brownies', image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500&q=80' },
+          { id: 'o1', name: 'Brownie Jar', price: 150, category: 'Specialties', image: 'Brownie2.jpg' },
+          { id: 'o2', name: 'Cupcake Brownie', price: 40, category: 'Specialties', image: 'https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=500&q=80' },
+          { id: 'o3', name: 'Brownie Bites', price: 80, category: 'Specialties', image: 'Brownie2.jpg' },
+          { id: 'o4', name: 'Brownie Popsicles', price: 30, category: 'Specialties', image: 'Brownie Popsicles.jpg' },
+          { id: 'c1', name: 'Classic Cookies', price: 30, category: 'Cookies', image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=500&q=80' },
+          { id: 'c2', name: 'Choco Chips Cookies', price: 30, category: 'Cookies', image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500&q=80' },
+          { id: 'c3', name: 'Choco Cookies', price: 35, category: 'Cookies', image: 'cockes.jpg' },
+          { id: 'c4', name: 'Ragi Cookies', price: 35, category: 'Cookies', image: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=500&q=80' },
+          { id: 'c5', name: 'Wheat Cookies', price: 35, category: 'Cookies', image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=500&q=80' },
+        ];
+
+        function App() {
+          const [cart, setCart] = useState([]);
+          const [isCartOpen, setIsCartOpen] = useState(false);
+          const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+          const [customerName, setCustomerName] = useState('');
+          const [customerPhone, setCustomerPhone] = useState('');
+          const [customerAddress, setCustomerAddress] = useState('');
+          const [activeCategory, setActiveCategory] = useState('All');
+          const [isLoaded, setIsLoaded] = useState(false);
+          const [showWaTooltip, setShowWaTooltip] = useState(true);
+          const [addedItemId, setAddedItemId] = useState(null);
+          const [cartBounce, setCartBounce] = useState(false);
+          const [isCheckoutExpanded, setIsCheckoutExpanded] = useState(false);
+          
+          const [showOptionsFor, setShowOptionsFor] = useState(null); 
+          const [showDietFor, setShowDietFor] = useState(null);       
+          const [temporarySelection, setTemporarySelection] = useState(null); 
+
+          const LOGO_IMAGE = "logo-11-11-bakes2.png"; 
+          const WHATSAPP_NUMBER = "918884593607"; 
+
+          useEffect(() => {
+            setIsLoaded(true);
+            const timer = setTimeout(() => setShowWaTooltip(false), 6000);
+            return () => clearTimeout(timer);
+          }, []);
+
+          const categories = ['All', 'Brownies', 'Specialties', 'Cookies'];
+
+          const filteredItems = activeCategory === 'All' 
+            ? menuItems 
+            : menuItems.filter(item => item.category === activeCategory);
+
+          const handleInitialAddClick = (item) => {
+            if (item.options) {
+              setShowOptionsFor(item.id);
+              setShowDietFor(null);
+            } else {
+              setShowDietFor(item.id);
+              setShowOptionsFor(null);
+              setTemporarySelection(null);
+            }
+          };
+
+          const handleOptionSelect = (item, option) => {
+            setTemporarySelection(option);
+            setShowOptionsFor(null);
+            setShowDietFor(item.id);
+          };
+
+          const finalizeAddToCart = (item, dietPreference) => {
+            const flavorOption = temporarySelection; 
+            
+            let cartId = item.id;
+            let cartName = item.name;
+
+            if (flavorOption) {
+              cartId += `-${flavorOption}`;
+              cartName += ` (${flavorOption})`;
+            }
+            
+            cartId += `-${dietPreference}`;
+            cartName += ` [${dietPreference === 'Veg' ? '🟢 Veg' : '🔴 Non-Veg'}]`;
+
+            setCart(prev => {
+              const existing = prev.find(i => i.cartId === cartId);
+              if (existing) {
+                return prev.map(i => i.cartId === cartId ? { ...i, quantity: i.quantity + 1 } : i);
+              }
+              return [...prev, { ...item, cartId, cartName, quantity: 1, flavorOption, dietPreference }];
+            });
+
+            setAddedItemId(item.id);
+            setCartBounce(true);
+            setTimeout(() => setAddedItemId(null), 1200);
+            setTimeout(() => setCartBounce(false), 400);
+            
+            setShowDietFor(null);
+            setTemporarySelection(null);
+          };
+
+          const updateQuantity = (cartId, delta) => {
+            setCart(prev => prev.map(item => {
+              if (item.cartId === cartId) {
+                const newQuantity = item.quantity + delta;
+                return newQuantity > 0 ? { ...item, quantity: newQuantity } : item;
+              }
+              return item;
+            }).filter(item => item.quantity > 0)); 
+          };
+
+          const removeFromCart = (cartId) => {
+            setCart(prev => prev.filter(item => item.cartId !== cartId));
+          };
+
+          const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+          const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+          const isOfferUnlocked = cartTotal >= 500;
+
+          // CLEAN VEG/NON-VEG WHATSAPP CHECKOUT
+          const handleCheckout = () => {
+            if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim()) {
+              alert("Please fill in all details (Name, Mobile Number, and Address) to place your order.");
+              return;
+            }
+
+            const vegItems = cart.filter(item => item.dietPreference === 'Veg');
+            const nonVegItems = cart.filter(item => item.dietPreference === 'Non-Veg');
+
+            let message = `*INVOICE | 11:11 BAKE'S* \u{1F382}\n`;
+            message += `-----------------------------------\n`;
+            message += `*Customer Details*\n`;
+            message += `\u{1F464} Name: ${customerName}\n`;
+            message += `\u{1F4DE} Phone: ${customerPhone}\n`;
+            message += `\u{1F4CD} Address: ${customerAddress}\n`;
+            message += `-----------------------------------\n`;
+            message += `*Order Summary*\n\n`;
+
+            if (vegItems.length > 0) {
+              message += `\u{1F7E2} *Veg Items*\n`;
+              vegItems.forEach(item => {
+                let displayName = item.name;
+                if (item.flavorOption) displayName += ` (${item.flavorOption})`;
+                message += `  \u{1F36B} ${item.quantity}x ${displayName} - \u20B9${item.price * item.quantity}\n`;
+              });
+              message += `\n`;
+            }
+
+            if (nonVegItems.length > 0) {
+              message += `\u{1F534} *Non-Veg Items*\n`;
+              nonVegItems.forEach(item => {
+                let displayName = item.name;
+                if (item.flavorOption) displayName += ` (${item.flavorOption})`;
+                message += `  \u{1F36B} ${item.quantity}x ${displayName} - \u20B9${item.price * item.quantity}\n`;
+              });
+              message += `\n`;
+            }
+
+            message += `-----------------------------------\n`;
+
+            if (isOfferUnlocked) {
+              message += `\u{1F381} *Offer:* 1x FREE Classic Brownie\n`;
+            }
+
+            message += `\u{1F4B0} *Grand Total: \u20B9${cartTotal}*\n`;
+            message += `-----------------------------------\n`;
+            message += `Thank you! "Freshly baked from my home to yours!" \u{1F36A}`;
+
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+          };
+
+          const scrollToSection = (id) => {
+            setIsMobileMenuOpen(false); 
+            const element = document.getElementById(id);
+            if (element) {
+              element.scrollIntoView({ behavior: 'smooth' });
+            }
+          };
+
+          return (
+            <div className="min-h-screen bg-[#F9F8F3] text-[#3E2723] font-sans selection:bg-[#C89F5D] selection:text-white scroll-smooth relative">
+              
+              <div 
+                className="fixed inset-0 pointer-events-none z-0 mix-blend-multiply opacity-[0.03]" 
+                style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")' }}
+              ></div>
+
+              <div className="bg-gradient-to-r from-[#D35400] via-[#E67E22] to-[#D35400] text-white py-2 overflow-hidden relative shadow-sm z-40">
+                <div className="animate-scroll flex items-center whitespace-nowrap cursor-default hover:[animation-play-state:paused]">
+                  {/* Fixed marquee implementation */}
+                  {[...Array(8)].map((_, i) => (
+                    <span key={i} className="flex items-center text-xs md:text-sm font-medium tracking-wide mx-4 md:mx-6 shrink-0">
+                      <Gift className="w-3 h-3 md:w-4 md:h-4 mr-2" />
+                      Special Offer: Get a <strong className="mx-1 text-[#FFF3E0]">FREE Classic Brownie</strong> on orders above ₹500!
+                      <span className="mx-4 md:mx-6 text-white/40">•</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <nav className="sticky top-0 z-40 bg-[#F9F8F3]/90 backdrop-blur-xl border-b border-[#E6DFD3] shadow-[0_4px_20px_rgba(0,0,0,0.02)] transition-all duration-300">
+                <div className="max-w-6xl mx-auto px-4 py-3 md:py-4 flex justify-between items-center relative">
+                  
+                  <div className="flex items-center gap-2 md:gap-3 cursor-pointer group" onClick={() => window.scrollTo(0, 0)}>
+                    {LOGO_IMAGE ? (
+                      <img 
+                        src={LOGO_IMAGE} 
+                        alt="11:11 Bake's Logo" 
+                        className="w-8 h-8 md:w-10 md:h-10 object-contain drop-shadow-sm transform group-hover:scale-105 transition-transform duration-300 rounded-full" 
+                      />
+                    ) : (
+                      <Leaf className="text-[#D35400] w-6 h-6 md:w-7 md:h-7 transform group-hover:rotate-12 transition-transform duration-300" />
+                    )}
+                    <h1 className="text-xl md:text-2xl font-serif font-black tracking-widest text-[#3E2723]">11:11 BAKE'S</h1>
+                  </div>
+                  
+                  <div className="hidden md:flex items-center gap-8">
+                    {['Menu', 'Custom Cakes', 'About Us', 'Contact'].map((item) => (
+                      <button
+                        key={item}
+                        onClick={() => scrollToSection(item.toLowerCase().replace(' ', '-'))}
+                        className="text-[14px] font-bold text-[#6D5D55] hover:text-[#D35400] transition-colors relative group"
+                      >
+                        {item}
+                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#D35400] transition-all duration-300 group-hover:w-full"></span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-2 md:gap-4">
+                    <button 
+                      onClick={() => setIsCartOpen(true)}
+                      className={`relative flex items-center gap-2 px-4 py-2 md:px-5 md:py-2.5 rounded-full font-bold transition-all duration-300 ${
+                        cartBounce 
+                          ? 'scale-105 bg-[#D35400] text-white shadow-md' 
+                          : 'bg-[#3E2723] text-white hover:bg-[#D35400] hover:-translate-y-0.5 shadow-sm'
+                      }`}
+                    >
+                      <ShoppingCart className="w-4 h-4 md:w-5 md:h-5" />
+                      <span className="hidden sm:inline text-sm tracking-wide">Cart</span>
+                      {cartCount > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 md:-top-2 md:-right-2 bg-[#C89F5D] text-white text-[9px] md:text-[10px] font-black w-5 h-5 md:w-6 md:h-6 rounded-full flex items-center justify-center border-2 border-[#FDFBF7] shadow-sm">
+                          {cartCount}
+                        </span>
+                      )}
+                    </button>
+
+                    <button 
+                      onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} 
+                      className="md:hidden p-2 text-[#3E2723] hover:text-[#D35400] transition-colors rounded-full hover:bg-black/5"
+                    >
+                      {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`md:hidden absolute top-full left-0 w-full bg-[#F9F8F3]/95 backdrop-blur-xl shadow-lg transition-all duration-300 overflow-hidden ${isMobileMenuOpen ? 'max-h-[300px] border-b border-[#E6DFD3]' : 'max-h-0'}`}>
+                  <div className="flex flex-col px-6 py-4 space-y-4">
+                    {['Menu', 'Custom Cakes', 'About Us', 'Contact'].map((item) => (
+                      <button
+                        key={item}
+                        onClick={() => scrollToSection(item.toLowerCase().replace(' ', '-'))}
+                        className="text-left text-lg font-bold text-[#6D5D55] hover:text-[#D35400] border-b border-[#E6DFD3]/50 pb-2 transition-colors"
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </nav>
+
+              {}
+              <header className="min-h-[70vh] md:min-h-[80vh] flex items-center justify-center relative overflow-hidden bg-[#2D1B15] py-16 md:py-20 z-10">
+                <div className="absolute inset-0 z-0 overflow-hidden">
+                  <img 
+                    src="Brownie.jpg" 
+                    alt="Bakery background" 
+                    className={`w-full h-full object-cover opacity-30 transition-transform duration-[10s] ease-out ${isLoaded ? 'scale-110' : 'scale-100'}`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#2D1B15]/80 via-[#3E2723]/60 to-[#F9F8F3]"></div>
+                </div>
+
+                <div className="max-w-3xl mx-auto px-4 relative z-10 text-center text-white mt-4 md:mt-8">
+                  <div className="inline-flex items-center justify-center w-20 h-20 md:w-24 md:h-24 rounded-full border-2 border-[#C89F5D] mb-4 md:mb-6 shadow-[0_0_20px_rgba(200,159,93,0.4)] bg-[#F9F8F3] overflow-hidden animate-fade-in-up p-1">
+                     {LOGO_IMAGE ? (
+                        <img src={LOGO_IMAGE} alt="Logo" className="w-full h-full object-cover rounded-full" />
+                     ) : (
+                        <Leaf className="text-[#D35400] w-10 h-10 md:w-12 md:h-12 animate-pulse-soft" />
+                     )}
+                  </div>
+                  
+                  <h2 className="text-4xl sm:text-5xl md:text-7xl font-serif font-bold mb-3 md:mb-4 tracking-wide text-white drop-shadow-lg animate-fade-in-up delay-100">
+                    11:11 BAKE'S
+                  </h2>
+                  
+                  <div className="flex items-center justify-center gap-2 md:gap-3 mb-4 md:mb-6 animate-fade-in-up delay-200">
+                    <div className="h-[1px] w-6 md:w-12 bg-[#C89F5D]"></div>
+                    <p className="text-lg sm:text-xl md:text-2xl text-[#C89F5D] font-medium italic drop-shadow-md px-2 text-center">
+                      "Freshly baked from my home to yours!"
+                    </p>
+                    <div className="h-[1px] w-6 md:w-12 bg-[#C89F5D]"></div>
+                  </div>
+
+                  <p className="text-base sm:text-lg md:text-xl text-[#F9F8F3] max-w-xl mx-auto mb-6 md:mb-8 leading-relaxed animate-fade-in-up delay-300 drop-shadow-md px-2">
+                    Crafted with love using only the <strong className="text-white border-b border-[#C89F5D]">finest, premium quality ingredients</strong>. Discover our artisanal treats baked fresh for you.
+                  </p>
+                  
+                  <button 
+                    onClick={() => scrollToSection('menu')}
+                    className="animate-fade-in-up delay-400 bg-[#D35400] text-white px-6 py-3 md:px-8 md:py-4 rounded-full font-bold tracking-wide hover:bg-[#A04000] transition-all transform hover:-translate-y-1 shadow-xl text-sm md:text-base"
+                  >
+                    Explore Menu
+                  </button>
+                </div>
+              </header>
+
+              <section id="menu" className="max-w-6xl mx-auto px-4 py-16 md:py-20 relative z-10">
+                <div className="text-center mb-10 md:mb-12">
+                  <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#3E2723] mb-4">Our Menu</h2>
+                  <p className="text-[#8C7A70] max-w-2xl mx-auto text-sm md:text-base">Browse our selection of handcrafted brownies, cookies, and specialties. Everything is baked fresh to order.</p>
+                </div>
+
+                <div className="flex flex-wrap justify-center gap-2 md:gap-3 mb-8 md:mb-12">
+                  {categories.map(category => (
+                    <button
+                      key={category}
+                      onClick={() => setActiveCategory(category)}
+                      className={`group relative px-5 py-2 md:px-6 md:py-2.5 rounded-full text-xs md:text-sm font-bold transition-all duration-300 transform overflow-hidden ${
+                        activeCategory === category 
+                        ? 'bg-[#3E2723] text-white shadow-lg scale-105 ring-2 ring-[#C89F5D] ring-offset-2 ring-offset-[#F9F8F3]' 
+                        : 'bg-white text-[#6D5D55] border border-[#E6DFD3] hover:border-[#D35400] hover:text-[#D35400] hover:-translate-y-1 hover:shadow-md'
+                      }`}
+                    >
+                      {activeCategory !== category && (
+                        <span className="absolute inset-0 bg-[#FFF3E0] transform scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100 z-0"></span>
+                      )}
+                      <span className="relative z-10">{category}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                  {filteredItems.map(item => (
+                    <div key={item.id} className="bg-white/95 backdrop-blur-sm rounded-2xl md:rounded-3xl shadow-sm border border-[#E6DFD3] hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col h-full group overflow-hidden">
+                      <div className="h-48 md:h-56 overflow-hidden relative">
+                        <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full text-[10px] md:text-xs font-bold text-[#3E2723] shadow-md border border-white/20">
+                          {item.category}
+                        </div>
+                      </div>
+                      <div className="p-5 md:p-6 flex-grow flex flex-col">
+                        <div className="flex justify-between items-start mb-2">
+                          <h3 className="text-lg md:text-xl font-serif font-bold text-[#3E2723] group-hover:text-[#D35400] transition-colors">{item.name}</h3>
+                          <span className="text-lg md:text-xl font-black text-[#C89F5D] bg-[#F9F8F3] px-2 py-1 rounded-lg border border-[#E6DFD3]">₹{item.price}</span>
+                        </div>
+                        {item.desc && <p className="text-xs md:text-sm text-[#8C7A70] italic mb-4 font-medium">{item.desc}</p>}
+                        
+                        <div className="mt-auto pt-4 md:pt-6 min-h-[55px] md:min-h-[65px] flex flex-col justify-end">
+                          {showOptionsFor === item.id ? (
+                            <div className="flex flex-col gap-1.5 animate-fade-in-up w-full">
+                              <span className="text-[10px] font-bold text-center text-[#8C7A70] uppercase tracking-wider">Select Type</span>
+                              <div className="flex gap-1.5">
+                                {item.options.map(opt => (
+                                  <button 
+                                    key={opt}
+                                    onClick={() => handleOptionSelect(item, opt)}
+                                    className="flex-1 py-1.5 rounded-xl border border-[#D35400] text-[#D35400] font-bold text-xs hover:bg-[#D35400] hover:text-white transition-all shadow-sm"
+                                  >
+                                    {opt}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          ) : showDietFor === item.id ? (
+                            <div className="flex flex-col gap-1.5 animate-fade-in-up w-full">
+                              <span className="text-[10px] font-bold text-center text-[#8C7A70] uppercase tracking-wider">Select Preference</span>
+                              <div className="flex gap-2">
+                                <button 
+                                  onClick={() => finalizeAddToCart(item, 'Veg')}
+                                  className="flex-1 py-2 rounded-xl border border-green-600 bg-green-50 text-green-700 font-bold text-xs md:text-sm hover:bg-green-600 hover:text-white transition-all shadow-sm flex items-center justify-center gap-1"
+                                >
+                                  <span>🟢 Veg</span>
+                                </button>
+                                <button 
+                                  onClick={() => finalizeAddToCart(item, 'Non-Veg')}
+                                  className="flex-1 py-2 rounded-xl border border-red-600 bg-red-50 text-red-700 font-bold text-xs md:text-sm hover:bg-red-600 hover:text-white transition-all shadow-sm flex items-center justify-center gap-1"
+                                >
+                                  <span>🔴 Non-Veg</span>
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <button 
+                              onClick={() => handleInitialAddClick(item)}
+                              disabled={addedItemId === item.id}
+                              className={`w-full py-3 md:py-3.5 rounded-xl border font-bold transition-all duration-300 flex items-center justify-center gap-2 shadow-sm text-sm md:text-base ${
+                                addedItemId === item.id 
+                                  ? 'bg-[#25D366] text-white border-[#25D366]' 
+                                  : 'bg-[#F9F8F3] border-[#E6DFD3] text-[#3E2723] hover:bg-[#D35400] hover:text-white hover:border-[#D35400]'
+                              }`}
+                            >
+                              {addedItemId === item.id ? (
+                                <><CheckCircle className="w-4 h-4 md:w-5 md:h-5 animate-pulse" /> Added to Cart!</>
+                              ) : (
+                                <><Plus className="w-4 h-4 md:w-5 md:h-5" /> Add to Order</>
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {}
+              <section id="custom-cakes" className="py-16 md:py-24 bg-[#3E2723] text-[#F9F8F3] relative overflow-hidden z-10">
+                <div className="absolute top-0 right-0 w-48 h-48 md:w-64 md:h-64 bg-[#D35400] rounded-full blur-[80px] md:blur-[100px] opacity-20 pointer-events-none"></div>
+                <div className="max-w-6xl mx-auto px-4 relative z-10">
+                  <div className="flex flex-col lg:flex-row items-center gap-8 md:gap-12 bg-[#2D1B15]/50 border border-[#4A3B32] rounded-3xl p-6 md:p-12 backdrop-blur-sm shadow-xl">
+                    <div className="lg:w-1/2 space-y-4 md:space-y-6">
+                      <div className="inline-flex items-center gap-2 text-[#C89F5D] font-bold text-xs md:text-sm uppercase tracking-widest bg-[#4A3B32]/50 px-3 md:px-4 py-2 rounded-full border border-[#C89F5D]/30">
+                        <Cake className="w-4 h-4 md:w-5 md:h-5" /> Make It Special
+                      </div>
+                      <h2 className="text-3xl md:text-5xl font-serif font-bold text-white leading-tight">
+                        Custom Birthday & Celebration Cakes
+                      </h2>
+                      <p className="text-[#C6BBAA] text-sm md:text-lg leading-relaxed">
+                        Looking for a showstopper? We design and bake custom, handcrafted cakes for birthdays, anniversaries, and special events.
+                      </p>
+                      <ul className="space-y-2 md:space-y-3 text-[#E6DFD3] font-medium text-sm md:text-base pt-2">
+                        <li className="flex items-center gap-3"><CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-[#25D366]" /> Custom Designs & Flavors</li>
+                        <li className="flex items-center gap-3"><CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-[#25D366]" /> Freshly Baked to Order</li>
+                        <li className="flex items-center gap-3"><CheckCircle className="w-4 h-4 md:w-5 md:h-5 text-[#25D366]" /> Requires 48 Hours Notice</li>
+                      </ul>
+                      <div className="pt-4 md:pt-6">
+                        <a 
+                          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi! I would like to inquire about a custom cake for an upcoming event. \u{1F382}")}`}
+                          target="_blank" rel="noreferrer"
+                          className="w-full sm:w-auto inline-flex justify-center items-center gap-2 md:gap-3 bg-[#C89F5D] text-[#3E2723] px-6 py-3 md:px-8 md:py-4 rounded-full font-bold hover:bg-white hover:text-[#D35400] transition-all duration-300 transform hover:-translate-y-1 shadow-lg text-sm md:text-base"
+                        >
+                          <MessageCircle className="w-5 h-5 md:w-6 md:h-6" /> Chat to Customize
+                        </a>
+                      </div>
+                    </div>
+                    <div className="lg:w-1/2 w-full mt-6 lg:mt-0">
+                      <div className="relative h-[250px] sm:h-[350px] md:h-[400px] w-full rounded-2xl overflow-hidden border-2 border-[#4A3B32] shadow-2xl group">
+                        <img src="bday cake.jpg" alt="Custom Birthday Cake" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section id="about-us" className="py-16 md:py-24 border-y border-[#E6DFD3]/50 relative z-10">
+                <div className="max-w-6xl mx-auto px-4">
+                  <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
+                    <div className="md:w-1/2 relative w-full">
+                      <img src="makeing.jpg" alt="Baking process" className="w-full rounded-2xl shadow-xl md:shadow-2xl z-10 relative" />
+                      <div className="absolute -bottom-4 -right-4 md:-bottom-6 md:-right-6 w-full h-full border-4 border-[#C89F5D] rounded-2xl z-0 hidden sm:block opacity-70"></div>
+                    </div>
+                    <div className="md:w-1/2 space-y-4 md:space-y-6 mt-6 md:mt-0 bg-white/40 p-6 md:p-8 rounded-3xl backdrop-blur-sm border border-white/50 shadow-sm">
+                      <div className="inline-flex items-center gap-2 text-[#D35400] font-bold text-xs md:text-sm uppercase tracking-widest mb-1 md:mb-2">
+                        <Heart className="w-3 h-3 md:w-4 md:h-4" /> Our Story
+                      </div>
+                      <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#3E2723]">Baked From the Heart.</h2>
+                      <p className="text-[#6D5D55] leading-relaxed text-sm md:text-lg">
+                        We refuse to compromise on quality. That's why every single item is 100% homemade, crafted in small batches using only premium quality ingredients, rich chocolates, and absolutely no artificial preservatives.
+                      </p>
+                      <div className="grid grid-cols-2 gap-4 md:gap-6 pt-4 md:pt-6">
+                        <div className="flex flex-col gap-1 md:gap-2">
+                          <Star className="w-6 h-6 md:w-8 md:h-8 text-[#C89F5D]" />
+                          <h4 className="font-bold text-sm md:text-base text-[#3E2723]">Premium Quality</h4>
+                        </div>
+                        <div className="flex flex-col gap-1 md:gap-2">
+                          <Award className="w-6 h-6 md:w-8 md:h-8 text-[#C89F5D]" />
+                          <h4 className="font-bold text-sm md:text-base text-[#3E2723]">100% Homemade</h4>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {}
+              <section id="contact" className="py-16 md:py-24 relative z-10">
+                <div className="max-w-4xl mx-auto px-4 text-center">
+                  <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#3E2723] mb-4 md:mb-6">Get in Touch</h2>
+                  <p className="text-[#8C7A70] text-sm md:text-lg mb-8 md:mb-12">Have a question or a custom order request? We'd love to hear from you!</p>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+                    <div className="bg-white/80 p-6 md:p-8 rounded-2xl border border-[#E6DFD3] flex flex-col items-center hover:shadow-lg transition-shadow backdrop-blur-sm">
+                      <div className="w-10 h-10 md:w-12 md:h-12 bg-[#F9F8F3] rounded-full flex items-center justify-center text-[#D35400] mb-3 md:mb-4 border border-[#E6DFD3]">
+                        <MessageCircle className="w-5 h-5 md:w-6 md:h-6" />
+                      </div>
+                      <h3 className="font-bold text-[#3E2723] mb-1 md:mb-2 text-sm md:text-base">WhatsApp Us</h3>
+                      <a href="tel:+918884593607" target="_blank" rel="noreferrer" className="text-[#8C7A70] hover:text-[#D35400] transition-colors text-xs md:text-sm mb-3 md:mb-4">+91 8884593607</a>
+                      <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer" className="text-[#D35400] text-sm md:text-base font-bold hover:underline">Click to Chat</a>
+                    </div>
+
+                    <div className="bg-white/80 p-6 md:p-8 rounded-2xl border border-[#E6DFD3] flex flex-col items-center hover:shadow-lg transition-shadow backdrop-blur-sm">
+                      <div className="w-10 h-10 md:w-12 md:h-12 bg-[#F9F8F3] rounded-full flex items-center justify-center text-[#D35400] mb-3 md:mb-4 border border-[#E6DFD3]">
+                        <Instagram className="w-5 h-5 md:w-6 md:h-6" />
+                      </div>
+                      <h3 className="font-bold text-[#3E2723] mb-1 md:mb-2 text-sm md:text-base">Follow Us</h3>
+                      <p className="text-[#8C7A70] text-xs md:text-sm mb-3 md:mb-4">See our latest creations</p>
+                      <a href="https://www.instagram.com/11.11.bakes?igsh=cnpwdTBhZDh6YmVv&utm_source=qr" target="_blank" rel="noreferrer" className="text-[#D35400] text-sm md:text-base font-bold hover:underline">@11.11.BAKES</a>
+                    </div>
+
+                    <div className="bg-white/80 p-6 md:p-8 rounded-2xl border border-[#E6DFD3] flex flex-col items-center hover:shadow-lg transition-shadow sm:col-span-2 md:col-span-1 backdrop-blur-sm">
+                      <div className="w-10 h-10 md:w-12 md:h-12 bg-[#F9F8F3] rounded-full flex items-center justify-center text-[#D35400] mb-3 md:mb-4 border border-[#E6DFD3]">
+                        <Clock className="w-5 h-5 md:w-6 md:h-6" />
+                      </div>
+                      <h3 className="font-bold text-[#3E2723] mb-1 md:mb-2 text-sm md:text-base">Order Notice</h3>
+                      <p className="text-[#8C7A70] text-xs md:text-sm mb-3 md:mb-4">We bake fresh daily!</p>
+                      <span className="text-[#3E2723] font-bold text-xs md:text-sm">Please order 24hrs in advance</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <footer className="bg-[#2D1B15] text-[#F9F8F3] pt-12 md:pt-16 pb-6 md:pb-8 border-t-4 border-[#C89F5D] relative z-20">
+                <div className="max-w-6xl mx-auto px-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 md:gap-12 mb-8 md:mb-12">
+                    
+                    <div className="text-center sm:text-left">
+                      <div className="flex justify-center sm:justify-start items-center gap-2 mb-3 md:mb-4 opacity-90">
+                        {LOGO_IMAGE ? (
+                          <img src={LOGO_IMAGE} alt="Logo" className="w-6 h-6 object-contain rounded-full brightness-0 invert" />
+                        ) : (
+                          <Leaf className="w-5 h-5 md:w-6 md:h-6 text-[#D35400]" />
+                        )}
+                        <h2 className="text-2xl md:text-3xl font-serif font-bold tracking-widest text-white">11:11 BAKE'S</h2>
+                      </div>
+                      <p className="text-[#C6BBAA] font-serif italic text-sm md:text-lg mb-4 md:mb-6">"Freshly baked from my home to yours!"</p>
+                    </div>
+
+                    <div className="text-center sm:text-left">
+                      <h3 className="text-lg md:text-xl font-serif font-bold mb-4 md:mb-6 text-[#C89F5D]">Quick Links</h3>
+                      <ul className="space-y-3 md:space-y-4 text-sm md:text-base text-[#C6BBAA] font-medium">
+                        {['Menu', 'Custom Cakes', 'About Us'].map((link) => (
+                          <li key={link} className="flex justify-center sm:justify-start">
+                            <button 
+                              onClick={() => scrollToSection(link.toLowerCase().replace(' ', '-'))} 
+                              className="group flex items-center hover:text-white transition-all duration-300 transform hover:translate-x-2"
+                            >
+                              <span className="w-0 overflow-hidden transition-all duration-300 group-hover:w-5 opacity-0 group-hover:opacity-100 flex items-center text-[#D35400]">
+                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
+                              </span>
+                              {link}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="text-center sm:text-left">
+                      <h3 className="text-lg md:text-xl font-serif font-bold mb-4 md:mb-6 text-[#C89F5D]">Reach Out</h3>
+                      <ul className="space-y-3 md:space-y-4 text-sm md:text-base text-[#C6BBAA]">
+                        <li className="flex justify-center sm:justify-start">
+                          <a href="tel:+918884593607" target="_blank" rel="noreferrer" className="group flex items-center gap-3 hover:text-white transition-all duration-300 transform hover:translate-x-2">
+                            <span className="w-0 overflow-hidden transition-all duration-300 group-hover:w-5 opacity-0 group-hover:opacity-100 flex items-center text-[#D35400]">
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                            <Phone className="w-4 h-4 md:w-5 md:h-5 text-[#D35400]" />
+                            <span>+91 8884593607</span>
+                          </a>
+                        </li>
+                        <li className="flex justify-center sm:justify-start">
+                          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=11.11.homebakes@gmail.com" target="_blank" rel="noreferrer" className="group flex items-center gap-3 hover:text-white transition-all duration-300 transform hover:translate-x-2">
+                            <span className="w-0 overflow-hidden transition-all duration-300 group-hover:w-5 opacity-0 group-hover:opacity-100 flex items-center text-[#D35400]">
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                            <Mail className="w-4 h-4 md:w-5 md:h-5 text-[#D35400]" />
+                            <span>11.11.homebakes@gmail.com</span>
+                          </a>
+                        </li>
+                        <li className="flex justify-center sm:justify-start">
+                          <a href="https://maps.app.goo.gl/uKD1uVDoaTq5SVrD6?g_st=iw" target="_blank" rel="noreferrer" className="group flex items-start gap-3 hover:text-white transition-all duration-300 transform hover:translate-x-2 text-left">
+                            <span className="w-0 overflow-hidden transition-all duration-300 group-hover:w-5 opacity-0 group-hover:opacity-100 flex items-center text-[#D35400] mt-0.5 md:mt-1">
+                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
+                            </span>
+                            <MapPin className="w-4 h-4 md:w-5 md:h-5 text-[#D35400] mt-0.5 md:mt-1 shrink-0" />
+                            <span className="leading-relaxed">116/A2 sai baba kovil street<br/>Injambakkam 600115</span>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div className="pt-6 md:pt-8 border-t border-[#4A3B32] text-center">
+                    <p className="text-xs md:text-sm text-[#8C7A70]">© {new Date().getFullYear()} 11:11 BAKE'S. All rights reserved.</p>
+                  </div>
+                </div>
+              </footer>
+
+              {}
+              {cartCount > 0 && (
+                <button 
+                  onClick={() => setIsCartOpen(true)}
+                  className={`fixed bottom-4 left-4 md:bottom-6 md:left-6 z-50 flex items-center gap-3 bg-[#3E2723] text-white px-5 py-3 md:px-6 md:py-3.5 rounded-full shadow-[0_8px_25px_rgba(62,39,35,0.4)] hover:bg-[#D35400] transition-all duration-300 border border-white/10 group ${cartBounce ? 'scale-110' : 'scale-100 hover:scale-105'}`}
+                >
+                  <div className="relative">
+                    <ShoppingCart className="w-5 h-5 md:w-6 md:h-6 group-hover:animate-bounce" />
+                    <span className="absolute -top-2 -right-2 md:-top-2.5 md:-right-2.5 bg-[#C89F5D] text-white text-[9px] md:text-[10px] font-black w-4 h-4 md:w-5 md:h-5 rounded-full flex items-center justify-center border border-[#3E2723] shadow-sm">
+                      {cartCount}
+                    </span>
+                  </div>
+                  <div className="flex flex-col text-left">
+                     <span className="text-[10px] md:text-xs text-[#C6BBAA] font-medium leading-none mb-0.5">View Order</span>
+                     <span className="text-sm md:text-base font-bold leading-none">₹{cartTotal}</span>
+                  </div>
+                </button>
+              )}
+
+              <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end">
+                {showWaTooltip && (
+                  <div className="mb-2 md:mb-3 bg-white/95 backdrop-blur-md text-[#3E2723] px-3 py-1.5 md:px-4 md:py-2 rounded-xl md:rounded-2xl shadow-xl text-xs md:text-sm font-bold border border-gray-200 animate-fade-in-up origin-bottom-right relative">
+                    Order & Chat! 👋
+                    <div className="absolute -bottom-1.5 md:-bottom-2 right-4 md:right-6 w-3 h-3 md:w-4 md:h-4 bg-white/95 border-b border-r border-gray-200 transform rotate-45"></div>
+                  </div>
+                )}
+                <a 
+                  href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer"
+                  onMouseEnter={() => setShowWaTooltip(true)} onMouseLeave={() => setShowWaTooltip(false)}
+                  className="bg-gradient-to-br from-[#25D366] to-[#128C7E] text-white p-3 md:p-4 rounded-full shadow-lg border border-white/30 backdrop-blur-md hover:scale-110 transition-all duration-300 flex items-center justify-center group"
+                >
+                  <MessageCircle className="w-6 h-6 md:w-8 md:h-8 drop-shadow-md group-hover:animate-pulse" />
+                  <span className="absolute top-0 right-0 w-2.5 h-2.5 md:w-3.5 md:h-3.5 bg-red-500 border-2 border-white rounded-full shadow-sm"></span>
+                </a>
+              </div>
+
+              {isCartOpen && (
+                <div className="fixed inset-0 bg-[#3E2723]/60 backdrop-blur-sm z-50 transition-opacity" onClick={() => setIsCartOpen(false)}></div>
+              )}
+
+              <div className={`fixed top-0 right-0 h-full w-full sm:w-[450px] bg-[#F9F8F3] shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col ${isCartOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+                
+                <div className="shrink-0 p-4 md:p-6 border-b border-[#E6DFD3] flex justify-between items-center bg-white">
+                  <h2 className="text-xl md:text-2xl font-serif font-bold flex items-center gap-2">
+                    <ShoppingCart className="w-5 h-5 md:w-6 md:h-6 text-[#C89F5D]" /> Your Order
+                  </h2>
+                  <button onClick={() => setIsCartOpen(false)} className="p-2 hover:bg-[#F4EFE6] rounded-full transition-colors">
+                    <X className="w-5 h-5 md:w-6 md:h-6" />
+                  </button>
+                </div>
+
+                <div className={`shrink-0 p-2 md:p-3 text-center text-xs md:text-sm font-bold border-b transition-colors duration-300 ${isOfferUnlocked ? 'bg-green-100 text-green-800 border-green-200' : 'bg-[#FFF3E0] text-[#D35400] border-[#FFE0B2]'}`}>
+                  {isOfferUnlocked ? (
+                    <div className="flex items-center justify-center gap-1.5 md:gap-2">
+                      <Gift className="w-3 h-3 md:w-4 md:h-4" /> 🎉 You've unlocked a FREE Classic Brownie!
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center gap-1.5 md:gap-2">
+                      <Star className="w-3 h-3 md:w-4 md:h-4" /> Add ₹{500 - cartTotal} more for a FREE Classic Brownie!
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex-1 overflow-y-auto pb-24 md:pb-28">
+                  <div className="p-4 md:p-6 space-y-3 md:space-y-4">
+                    {cart.length === 0 ? (
+                      <div className="text-center text-[#8C7A70] mt-10">
+                        <ShoppingCart className="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 opacity-20" />
+                        <p className="text-base md:text-lg">Your cart is empty.</p>
+                        <button onClick={() => { setIsCartOpen(false); scrollToSection('menu'); }} className="mt-4 md:mt-6 px-5 py-2 md:px-6 md:py-2 border border-[#C89F5D] text-[#C89F5D] rounded-full hover:bg-[#C89F5D] hover:text-white transition-colors text-sm md:text-base">
+                          Browse Menu
+                        </button>
+                      </div>
+                    ) : (
+                      cart.map(item => (
+                        <div key={item.cartId} className="flex gap-3 md:gap-4 items-center bg-white p-2.5 md:p-3 rounded-xl border border-[#F0EBE1] shadow-sm">
+                          <img src={item.image} alt={item.name} className="w-12 h-12 md:w-16 md:h-16 object-cover rounded-lg border border-[#E6DFD3]" />
+                          <div className="flex-grow">
+                            <h4 className="font-bold text-[#3E2723] text-xs md:text-sm leading-tight">{item.cartName}</h4>
+                            <p className="text-[#C89F5D] font-bold mt-1 text-sm md:text-base">₹{item.price}</p>
+                          </div>
+                          <div className="flex flex-col items-end gap-1.5 md:gap-2">
+                            <button onClick={() => removeFromCart(item.cartId)} className="text-[#8C7A70] hover:text-red-500 transition-colors p-1">
+                              <X className="w-3 h-3 md:w-4 md:h-4" />
+                            </button>
+                            <div className="flex items-center gap-1 md:gap-2 bg-[#F9F8F3] rounded-lg p-0.5 md:p-1">
+                              <button onClick={() => updateQuantity(item.cartId, -1)} className="p-1 hover:bg-white rounded-md border border-transparent hover:border-[#E6DFD3]"><Minus className="w-2.5 h-2.5 md:w-3 md:h-3" /></button>
+                              <span className="w-3 md:w-4 text-center font-bold text-xs md:text-sm">{item.quantity}</span>
+                              <button onClick={() => updateQuantity(item.cartId, 1)} className="p-1 hover:bg-white rounded-md border border-transparent hover:border-[#E6DFD3]"><Plus className="w-2.5 h-2.5 md:w-3 md:h-3" /></button>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {cart.length > 0 && (
+                  <div 
+                    className="absolute bottom-0 left-0 w-full bg-white border-t border-[#E6DFD3] shadow-[0_-15px_30px_-15px_rgba(0,0,0,0.15)] rounded-t-3xl z-20 transition-all duration-300"
+                    onMouseEnter={() => setIsCheckoutExpanded(true)}
+                    onMouseLeave={() => setIsCheckoutExpanded(false)}
+                  >
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 md:w-16 h-1 md:h-1.5 bg-[#E6DFD3] rounded-b-full"></div>
+
+                    <div 
+                      className="p-4 md:p-6 pb-4 cursor-pointer"
+                      onClick={() => setIsCheckoutExpanded(!isCheckoutExpanded)}
+                    >
+                      <div className="flex justify-between items-center">
+                        <div className="flex flex-col">
+                          <span className="text-base md:text-lg text-[#6D5D55] font-medium flex items-center gap-2">
+                            Checkout
+                            <svg className={`w-4 h-4 md:w-5 md:h-5 text-[#8C7A70] transition-transform duration-300 ${isCheckoutExpanded ? 'rotate-180' : 'rotate-0'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 15l7-7 7 7" /></svg>
+                          </span>
+                          {!isCheckoutExpanded && <span className="text-[10px] md:text-xs text-[#D35400] font-bold mt-0.5">Hover to enter delivery details</span>}
+                        </div>
+                        <span className="text-2xl md:text-3xl font-serif font-bold text-[#3E2723]">₹{cartTotal}</span>
+                      </div>
+                    </div>
+
+                    <div className={`grid transition-all duration-300 ease-in-out ${isCheckoutExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                      <div className="overflow-hidden">
+                        <div className="px-4 md:px-6 pb-6 space-y-2.5 md:space-y-3">
+                          <h3 className="font-bold text-[#3E2723] text-sm uppercase tracking-wider mb-2 border-b border-[#E6DFD3] pb-2">Delivery Details</h3>
+                          <div>
+                            <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Full Name (E.g. John Doe)" className="w-full px-3 py-2.5 md:px-4 md:py-3 rounded-xl border-2 border-[#F0EBE1] focus:border-[#C89F5D] bg-[#F9F8F3] outline-none text-sm md:text-base text-[#3E2723]" required />
+                          </div>
+                          <div>
+                            <input type="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="Mobile Number" className="w-full px-3 py-2.5 md:px-4 md:py-3 rounded-xl border-2 border-[#F0EBE1] focus:border-[#C89F5D] bg-[#F9F8F3] outline-none text-sm md:text-base text-[#3E2723]" required />
+                          </div>
+                          <div>
+                            <textarea value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} placeholder="Complete Delivery Address" rows="2" className="w-full px-3 py-2.5 md:px-4 md:py-3 rounded-xl border-2 border-[#F0EBE1] focus:border-[#C89F5D] bg-[#F9F8F3] outline-none text-sm md:text-base text-[#3E2723] resize-none" required></textarea>
+                          </div>
+                          
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); handleCheckout(); }} 
+                            className="w-full py-3 md:py-4 mt-2 bg-gradient-to-r from-[#25D366] to-[#128C7E] text-white rounded-xl font-bold text-base md:text-lg flex justify-center items-center gap-2 shadow-lg transform active:scale-95 transition-all"
+                          >
+                            <MessageCircle className="w-5 h-5 md:w-6 md:h-6" /> 
+                            <span>Checkout via WhatsApp</span>
+                          </button>
+                          <p className="text-[10px] md:text-xs text-[#8C7A70] text-center mt-1">+ Delivery based on location</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+            </div>
+          );
+        }
+
+        // Initialize and start the React application
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

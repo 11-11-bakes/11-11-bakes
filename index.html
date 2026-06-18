@@ -5,40 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>11:11 BAKE'S</title>
     
+    <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Babel to compile React JSX in the browser -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
-    <!-- Moving animations to the head ensures they never break! -->
-    <style>
-        @keyframes scroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
+    <!-- Import Map to resolve modules properly in the browser -->
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.2.0",
+          "react/jsx-runtime": "https://esm.sh/react@18.2.0/jsx-runtime",
+          "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+          "lucide-react": "https://esm.sh/lucide-react@0.292.0?external=react"
         }
-        .animate-scroll {
-            display: flex;
-            width: max-content;
-            animation: scroll 20s linear infinite;
-        }
-        
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in-up {
-            animation: fadeInUp 0.8s ease-out forwards;
-            opacity: 0;
-        }
-        .delay-100 { animation-delay: 100ms; }
-        .delay-200 { animation-delay: 200ms; }
-        .delay-300 { animation-delay: 300ms; }
-        .delay-400 { animation-delay: 400ms; }
+      }
+    </script>
 
-        @keyframes pulse-soft {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+    <style>
+        @keyframes scroll { 
+            0% { transform: translateX(0); } 
+            100% { transform: translateX(-50%); } 
         }
-        .animate-pulse-soft {
-            animation: pulse-soft 3s infinite ease-in-out;
+        .animate-scroll { 
+            display: flex;
+            animation: scroll 20s linear infinite; 
+            width: max-content; 
+        }
+        @keyframes fadeInUp { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        .animate-fade-in-up { 
+            animation: fadeInUp 0.8s ease-out forwards; 
+            opacity: 0; 
+        }
+        .delay-100 { animation-delay: 100ms; } 
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; } 
+        .delay-400 { animation-delay: 400ms; }
+        
+        @keyframes pulse-soft { 
+            0%, 100% { transform: scale(1); } 
+            50% { transform: scale(1.05); } 
+        }
+        .animate-pulse-soft { 
+            animation: pulse-soft 3s infinite ease-in-out; 
         }
     </style>
 </head>
@@ -46,9 +59,9 @@
     <div id="root"></div>
 
     <script type="text/babel" data-type="module">
-        import React, { useState, useEffect } from 'https://esm.sh/react@18.2.0';
-        import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client';
-        import { ShoppingCart, X, Plus, Minus, Instagram, MessageCircle, Leaf, Star, Heart, Award, CheckCircle, Gift, MapPin, Clock, Phone, Cake, Mail, Menu } from 'https://esm.sh/lucide-react@0.292.0';
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { ShoppingCart, X, Plus, Minus, Instagram, MessageCircle, Leaf, Star, Heart, Award, CheckCircle, Gift, MapPin, Clock, Phone, Cake, Mail, Menu } from 'lucide-react';
 
         const menuItems = [
           { id: 'b1', name: 'Classic Brownie', price: 50, category: 'Brownies', image: 'clasic Brownie.jpg' },
@@ -174,7 +187,7 @@
           const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
           const isOfferUnlocked = cartTotal >= 500;
 
-          // CLEAN VEG/NON-VEG WHATSAPP CHECKOUT
+          // CLEAN VEG/NON-VEG WHATSAPP CHECKOUT FIX
           const handleCheckout = () => {
             if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim()) {
               alert("Please fill in all details (Name, Mobile Number, and Address) to place your order.");
@@ -184,47 +197,50 @@
             const vegItems = cart.filter(item => item.dietPreference === 'Veg');
             const nonVegItems = cart.filter(item => item.dietPreference === 'Non-Veg');
 
-            let message = `*INVOICE | 11:11 BAKE'S* \u{1F382}\n`;
-            message += `-----------------------------------\n`;
-            message += `*Customer Details*\n`;
-            message += `\u{1F464} Name: ${customerName}\n`;
-            message += `\u{1F4DE} Phone: ${customerPhone}\n`;
-            message += `\u{1F4CD} Address: ${customerAddress}\n`;
-            message += `-----------------------------------\n`;
-            message += `*Order Summary*\n\n`;
+            // Build message using an array to guarantee line breaks and emojis format perfectly
+            const messageLines = [
+              "*INVOICE | 11:11 BAKE'S* 🎂",
+              "-----------------------------------",
+              "*Customer Details*",
+              "👤 Name: " + customerName,
+              "📞 Phone: " + customerPhone,
+              "📍 Address: " + customerAddress,
+              "-----------------------------------",
+              "*Order Summary*"
+            ];
 
             if (vegItems.length > 0) {
-              message += `\u{1F7E2} *Veg Items*\n`;
+              messageLines.push(""); 
+              messageLines.push("🟢 *Veg Items*");
               vegItems.forEach(item => {
                 let displayName = item.name;
                 if (item.flavorOption) displayName += ` (${item.flavorOption})`;
-                message += `  \u{1F36B} ${item.quantity}x ${displayName} - \u20B9${item.price * item.quantity}\n`;
+                messageLines.push("▫️ " + item.quantity + "x " + displayName + " - ₹" + (item.price * item.quantity));
               });
-              message += `\n`;
             }
 
             if (nonVegItems.length > 0) {
-              message += `\u{1F534} *Non-Veg Items*\n`;
+              messageLines.push(""); 
+              messageLines.push("🔴 *Non-Veg Items*");
               nonVegItems.forEach(item => {
                 let displayName = item.name;
                 if (item.flavorOption) displayName += ` (${item.flavorOption})`;
-                message += `  \u{1F36B} ${item.quantity}x ${displayName} - \u20B9${item.price * item.quantity}\n`;
+                messageLines.push("▫️ " + item.quantity + "x " + displayName + " - ₹" + (item.price * item.quantity));
               });
-              message += `\n`;
             }
 
-            message += `-----------------------------------\n`;
+            messageLines.push("-----------------------------------");
 
             if (isOfferUnlocked) {
-              message += `\u{1F381} *Offer:* 1x FREE Classic Brownie\n`;
+              messageLines.push("🎁 *Offer:* 1x FREE Classic Brownie");
             }
 
-            message += `\u{1F4B0} *Grand Total: \u20B9${cartTotal}*\n`;
-            message += `-----------------------------------\n`;
-            message += `Thank you! "Freshly baked from my home to yours!" \u{1F36A}`;
+            messageLines.push("💰 *Grand Total: ₹" + cartTotal + "*");
+            messageLines.push("-----------------------------------");
+            messageLines.push('Thank you! "Freshly baked from my home to yours!" 🍪');
 
-            const encodedMessage = encodeURIComponent(message);
-            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+            const finalMessage = messageLines.join('\n');
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(finalMessage)}`;
             
             window.open(whatsappUrl, '_blank');
           };
@@ -247,7 +263,6 @@
 
               <div className="bg-gradient-to-r from-[#D35400] via-[#E67E22] to-[#D35400] text-white py-2 overflow-hidden relative shadow-sm z-40">
                 <div className="animate-scroll flex items-center whitespace-nowrap cursor-default hover:[animation-play-state:paused]">
-                  {/* Fixed marquee implementation */}
                   {[...Array(8)].map((_, i) => (
                     <span key={i} className="flex items-center text-xs md:text-sm font-medium tracking-wide mx-4 md:mx-6 shrink-0">
                       <Gift className="w-3 h-3 md:w-4 md:h-4 mr-2" />
@@ -329,7 +344,6 @@
                 </div>
               </nav>
 
-              {}
               <header className="min-h-[70vh] md:min-h-[80vh] flex items-center justify-center relative overflow-hidden bg-[#2D1B15] py-16 md:py-20 z-10">
                 <div className="absolute inset-0 z-0 overflow-hidden">
                   <img 
@@ -474,7 +488,6 @@
                 </div>
               </section>
 
-              {}
               <section id="custom-cakes" className="py-16 md:py-24 bg-[#3E2723] text-[#F9F8F3] relative overflow-hidden z-10">
                 <div className="absolute top-0 right-0 w-48 h-48 md:w-64 md:h-64 bg-[#D35400] rounded-full blur-[80px] md:blur-[100px] opacity-20 pointer-events-none"></div>
                 <div className="max-w-6xl mx-auto px-4 relative z-10">
@@ -543,7 +556,6 @@
                 </div>
               </section>
 
-              {}
               <section id="contact" className="py-16 md:py-24 relative z-10">
                 <div className="max-w-4xl mx-auto px-4 text-center">
                   <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#3E2723] mb-4 md:mb-6">Get in Touch</h2>
@@ -654,7 +666,6 @@
                 </div>
               </footer>
 
-              {}
               {cartCount > 0 && (
                 <button 
                   onClick={() => setIsCartOpen(true)}
@@ -769,7 +780,7 @@
                             Checkout
                             <svg className={`w-4 h-4 md:w-5 md:h-5 text-[#8C7A70] transition-transform duration-300 ${isCheckoutExpanded ? 'rotate-180' : 'rotate-0'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 15l7-7 7 7" /></svg>
                           </span>
-                          {!isCheckoutExpanded && <span className="text-[10px] md:text-xs text-[#D35400] font-bold mt-0.5">Hover to enter delivery details</span>}
+                          {!isCheckoutExpanded && <span className="text-[10px] md:text-xs text-[#D35400] font-bold mt-0.5">Hover or tap to enter details</span>}
                         </div>
                         <span className="text-2xl md:text-3xl font-serif font-bold text-[#3E2723]">₹{cartTotal}</span>
                       </div>
@@ -808,7 +819,6 @@
           );
         }
 
-        // Initialize and start the React application
         const root = createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
